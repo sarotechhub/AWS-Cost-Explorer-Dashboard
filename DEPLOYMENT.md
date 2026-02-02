@@ -74,6 +74,7 @@ streamlit run app.py
 - GitHub account
 - Streamlit Cloud account (free at https://streamlit.io/cloud)
 - Your project pushed to GitHub
+- AWS Access Key ID and Secret Access Key
 
 ### Steps
 
@@ -94,10 +95,18 @@ streamlit run app.py
    - Select branch (usually `main`)
    - Set Main file path: `app.py`
 
-4. **Configure Secrets**
+4. **App Ready!**
+   ✨ **NEW:** The app now accepts AWS credentials directly through the UI!
+   - No need to configure secrets in Streamlit Cloud
+   - Simply enter your AWS credentials when prompted
+   - Click "Validate & Connect"
+   - Your credentials are securely transmitted and NOT stored
+
+### Optional: Use Streamlit Cloud Secrets (For Automation)
+If you want to pre-fill credentials via environment variables:
    - Go to App settings
    - Click "Secrets"
-   - Add your AWS credentials as secrets:
+   - Add your AWS credentials:
      ```
      AWS_ACCESS_KEY_ID = "your_key"
      AWS_SECRET_ACCESS_KEY = "your_secret"
@@ -107,6 +116,7 @@ streamlit run app.py
      ALERT_THRESHOLD = "80"
      WARNING_THRESHOLD = "60"
      ```
+   - The app will use these if provided, otherwise users enter them in the UI
 
 5. **Share Your App**
    - Streamlit Cloud generates a URL

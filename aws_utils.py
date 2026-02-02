@@ -9,12 +9,34 @@ import os
 class AWSCostExplorer:
     """AWS Cost Explorer utility class for fetching billing data"""
     
-    def __init__(self, region='us-east-1'):
-        """Initialize AWS Cost Explorer client"""
+    def __init__(self, region='us-east-1', access_key=None, secret_key=None):
+        """Initialize AWS Cost Explorer client
+        
+        Args:
+            region: AWS region
+            access_key: AWS Access Key ID (optional, uses env var if not provided)
+            secret_key: AWS Secret Access Key (optional, uses env var if not provided)
+        """
         try:
-            # Try to create client with available credentials
-            self.ce_client = boto3.client('ce', region_name=region)
-            self.sts_client = boto3.client('sts', region_name=region)
+            # Create client with provided credentials or use default credentials
+            if access_key and secret_key:
+                self.ce_client = boto3.client(
+                    'ce',
+                    region_name=region,
+                    aws_access_key_id=access_key,
+                    aws_secret_access_key=secret_key
+                )
+                self.sts_client = boto3.client(
+                    'sts',
+                    region_name=region,
+                    aws_access_key_id=access_key,
+                    aws_secret_access_key=secret_key
+                )
+            else:
+                # Try to create client with available credentials
+                self.ce_client = boto3.client('ce', region_name=region)
+                self.sts_client = boto3.client('sts', region_name=region)
+            
             self.account_id = self.sts_client.get_caller_identity()['Account']
             self.connection_status = True
         except NoCredentialsError:
@@ -233,14 +255,33 @@ class AWSCostExplorer:
             return 0.0
 
 
-def check_aws_credentials():
-    """Check if AWS credentials are configured"""
+def check_aws_credentials(access_key=None, secret_key=None, region='us-east-1'):
+    """Check if AWS credentials are valid
+    
+    Args:
+        access_key: AWS Access Key ID (optional)
+        secret_key: AWS Secret Access Key (optional)
+        region: AWS region
+    
+    Returns:
+        Tuple (bool, str): (is_valid, message)
+    """
     try:
-        sts = boto3.client('sts')
-        sts.get_caller_identity()
-        return True
+        if access_key and secret_key:
+            sts = boto3.client(
+                'sts',
+                region_name=region,
+                aws_access_key_id=access_key,
+                aws_secret_access_key=secret_key
+            )
+        else:
+            sts = boto3.client('sts')
+        
+        identity = sts.get_caller_identity()
+        account_id = identity['Account']
+        arn = identity['Arn']
+        return True, f"Account: {account_id} | ARN: {arn}"
     except NoCredentialsError:
-        return False
+        return False, "No credentials found"
     except Exception as e:
-        st.warning(f"⚠️ {str(e)}")
-        return False
+        return False, str(e)

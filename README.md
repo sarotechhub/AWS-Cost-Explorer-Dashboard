@@ -15,13 +15,7 @@ A **production-ready** Streamlit-based dashboard for real-time AWS billing analy
 
 ## � Quick Start (5 Minutes)
 
-### Step 1: Configure AWS Credentials
-```bash
-aws configure
-# Enter your AWS Access Key ID, Secret Access Key, and region (us-east-1)
-```
-
-### Step 2: Install Dependencies
+### Step 1: Install Dependencies
 **Windows:**
 ```bash
 cd "c:\SARAVANA\PYTHON\STREAMLIT\AWS Cost Explorer Dashboard"
@@ -42,11 +36,19 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-### Step 3: Run the App
+### Step 2: Run the App
 ```bash
 streamlit run app.py
 ```
 🌐 Open: **http://localhost:8501**
+
+### Step 3: Enter AWS Credentials
+The app will prompt you to enter:
+- AWS Access Key ID
+- AWS Secret Access Key
+- AWS Region
+
+Click **Validate & Connect** to authenticate
 
 ---
 
@@ -54,7 +56,7 @@ streamlit run app.py
 
 - Python 3.8+
 - AWS Account with Cost Explorer API access
-- AWS credentials configured (via `aws configure` or environment variables)
+- AWS Access Key ID and Secret Access Key
 
 ## � Configuration
 
@@ -71,24 +73,27 @@ WARNING_THRESHOLD=60          # Warning at 60% of budget
 Or adjust in the app sidebar in real-time!
 
 ### AWS Credentials
-Choose one method:
+**New Feature:** Credentials can now be entered directly in the app UI!
 
-**Method 1: AWS CLI (Recommended)**
-```bash
-aws configure
-```
+The app accepts credentials via:
 
-**Method 2: Environment Variables**
+**Method 1: UI Input (Recommended for Streamlit Cloud)** ✨
+- Enter your credentials in the app sidebar
+- Click "Validate & Connect"
+- Credentials are NOT stored locally
+- Perfect for shared deployments
+
+**Method 2: Environment Variables (Local Development)**
 ```bash
 export AWS_ACCESS_KEY_ID="your-key"
 export AWS_SECRET_ACCESS_KEY="your-secret"
 export AWS_DEFAULT_REGION="us-east-1"
 ```
 
-**Method 3: .env File (Development)**
-```
-AWS_ACCESS_KEY_ID=your_key_here
-AWS_SECRET_ACCESS_KEY=your_secret_here
+**Method 3: AWS CLI (Local Development)**
+```bash
+aws configure
+# Enter your AWS Access Key ID, Secret Access Key, and region
 ```
 
 ---

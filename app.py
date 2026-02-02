@@ -45,9 +45,9 @@ st.markdown("""
 
 
 @st.cache_resource
-def get_ce_client():
-    """Get AWS Cost Explorer client"""
-    return AWSCostExplorer()
+def get_ce_client(access_key, secret_key, region):
+    """Get AWS Cost Explorer client with provided credentials"""
+    return AWSCostExplorer(region=region, access_key=access_key, secret_key=secret_key)
 
 
 def format_currency(value):
@@ -252,22 +252,81 @@ def main():
     with st.sidebar:
         st.header("⚙️ Configuration")
         
-        # Check AWS credentials
-        if not check_aws_credentials():
-            st.error("""
-            ❌ **AWS Credentials Not Found**
+        # AWS Credentials Section
+        st.subheader("🔐 AWS Credentials")
+        st.info("Enter your AWS credentials below. Your credentials are secure and not stored.")
+        
+        # Initialize session state for credentials
+        if 'aws_access_key' not in st.session_state:
+            st.session_state.aws_access_key = ""
+        if 'aws_secret_key' not in st.session_state:
+            st.session_state.aws_secret_key = ""
+        if 'aws_region' not in st.session_state:
+            st.session_state.aws_region = "us-east-1"
+        
+        # Credential input fields
+        access_key = st.text_input(
+            "AWS Access Key ID",
+            value=st.session_state.aws_access_key,
+            type="password",
+            help="Your AWS Access Key ID"
+        )
+        st.session_state.aws_access_key = access_key
+        
+        secret_key = st.text_input(
+            "AWS Secret Access Key",
+            value=st.session_state.aws_secret_key,
+            type="password",
+            help="Your AWS Secret Access Key"
+        )
+        st.session_state.aws_secret_key = secret_key
+        
+        region = st.selectbox(
+            "AWS Region",
+            ["us-east-1", "us-west-2", "eu-west-1", "ap-southeast-1", "ap-northeast-1"],
+            index=0,
+            help="AWS region for Cost Explorer"
+        )
+        st.session_state.aws_region = region
+        
+        # Validate credentials button
+        if st.button("✅ Validate & Connect", use_container_width=True):
+            if access_key and secret_key:
+                is_valid, message = check_aws_credentials(access_key, secret_key, region)
+                if is_valid:
+                    st.session_state.credentials_valid = True
+                    st.success(f"✅ Connected! {message}")
+                else:
+                    st.session_state.credentials_valid = False
+                    st.error(f"❌ Connection failed: {message}")
+            else:
+                st.warning("⚠️ Please enter both Access Key and Secret Key")
+        
+        # Check if credentials are provided
+        if not access_key or not secret_key:
+            st.warning("""
+            ⚠️ **AWS Credentials Required**
             
-            Please configure your AWS credentials:
-            1. Install AWS CLI: `pip install awscli`
-            2. Run: `aws configure`
-            3. Or set environment variables:
-               - AWS_ACCESS_KEY_ID
-               - AWS_SECRET_ACCESS_KEY
-               - AWS_DEFAULT_REGION
+            Please provide your AWS credentials:
+            1. Enter your **AWS Access Key ID**
+            2. Enter your **AWS Secret Access Key**
+            3. Select your **AWS Region**
+            4. Click **Validate & Connect**
+            
+            You can find your credentials at:
+            https://console.aws.amazon.com/iam/home#/security_credentials
             """)
             return
         
-        st.success("✅ AWS Credentials Found")
+        # Validate credentials before proceeding
+        if 'credentials_valid' not in st.session_state:
+            st.session_state.credentials_valid = False
+        
+        if not st.session_state.credentials_valid:
+            st.error("❌ Please validate your AWS credentials first")
+            return
+        
+        st.success("✅ AWS Credentials Connected")
         
         # Date range selection
         st.subheader("📅 Date Range")
@@ -319,8 +378,8 @@ def main():
     # Main content
     today = datetime.now()
     
-    # Get CE client
-    ce_client = get_ce_client()
+    # Get CE client with user-provided credentials
+    ce_client = get_ce_client(access_key, secret_key, region)
     
     if not ce_client.connection_status:
         st.error("❌ Unable to connect to AWS. Please check your credentials and try again.")
