@@ -1,0 +1,16 @@
+# Production dependencies
+streamlit==1.28.1
+boto3==1.26.137
+botocore==1.29.137
+pandas==2.0.3
+plotly==5.15.0
+python-dotenv==1.0.0
+pytz==2023.3
+
+# Development dependencies
+pytest==7.4.0
+pytest-cov==4.1.0
+black==23.7.0
+flake8==6.0.0
+mypy==1.4.1
+isort==5.12.0

@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aws-cost-dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=${AWS_REGION:-us-east-1}
+      - MONTHLY_BUDGET=${MONTHLY_BUDGET:-1000.0}
+      - DAILY_BUDGET=${DAILY_BUDGET:-35.0}
+      - ALERT_THRESHOLD=${ALERT_THRESHOLD:-80}
+      - WARNING_THRESHOLD=${WARNING_THRESHOLD:-60}
+    volumes:
+      - ./.streamlit:/app/.streamlit
+      - ./cache:/app/.cache
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
